@@ -223,7 +223,7 @@ test.describe(`items from the ${KERNEL} kernel`, () => {
     await expect(items(page)).toBeVisible();
   });
 
-  test('another page shows items created once it is open', async ({
+  test('other pages show the items, also those created before they opened', async ({
     page,
     tmpPath
   }) => {
@@ -238,20 +238,35 @@ test.describe(`items from the ${KERNEL} kernel`, () => {
     await expect(items(page)).toHaveText('Starting');
     await expect(otherItems).toHaveText('Starting');
 
-    // A page opened after the item was created doesn't know it: the
-    // protocol has no way to ask the kernel for its items yet.
+    // A page opened after the item was created knows it only if the kernel
+    // sends it again: jupyter.statusbar does when the page says it shows
+    // items, through jupyterlab-frontend-capabilities. The Python example
+    // doesn't.
     const late = await page.context().newPage();
     await late.goto(page.url());
     await late.locator('.jp-NotebookPanel').waitFor();
-    await expect(
-      late.locator('.jp-StatusBar-Widget .jp-r-StatusItem')
-    ).toHaveCount(0);
+    const announces = await late.evaluate(() =>
+      (window as any).jupyterapp.commands.hasCommand(
+        'frontend-capabilities:register'
+      )
+    );
+    const lateItems = late.locator('.jp-StatusBar-Widget .jp-r-StatusItem');
+    if (KERNEL === 'xr' && announces) {
+      await expect(lateItems).toHaveText('Starting');
+      // The page that showed it already still does, on the new comm.
+      await expect(items(page)).toHaveText('Starting');
+      await expect(otherItems).toHaveText('Starting');
+    } else {
+      await late.locator('#jp-main-statusbar').getByText('Idle').waitFor();
+      await expect(lateItems).toHaveCount(0);
+    }
 
     await run(page, 'remove');
     await expect(otherItems).toHaveCount(0);
+    await expect(lateItems).toHaveCount(0);
   });
 
-  test('closing the notebook drops its items, also when it opens again', async ({
+  test('an item removed while its notebook is closed stays removed', async ({
     page,
     tmpPath
   }) => {
@@ -259,10 +274,23 @@ test.describe(`items from the ${KERNEL} kernel`, () => {
     await run(page, 'create');
     await expect(items(page)).toHaveText('Starting');
 
+    const url = page.url();
     // The kernel keeps running, and the item with it, but the page no
     // longer hears of it.
     await page.notebook.close(true);
     await expect(items(page)).toHaveCount(0);
+
+    // Another page removes it, on the same kernel.
+    const other = await page.context().newPage();
+    await other.goto(url);
+    await other.locator('.jp-NotebookPanel').waitFor();
+    await other.locator('#jp-main-statusbar').getByText('Idle').waitFor();
+    await other.evaluate(async code => {
+      const app = (window as any).jupyterapp;
+      const panel = app.shell.currentWidget;
+      await panel.sessionContext.session.kernel.requestExecute({ code }).done;
+    }, code.remove);
+    await other.close();
 
     await page.notebook.openByPath(`${tmpPath}/reopen.ipynb`);
     await page.notebook.activate('reopen.ipynb');

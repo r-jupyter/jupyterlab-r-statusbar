@@ -4,7 +4,7 @@
 
 > [!NOTE]
 > Not released yet. From R, it needs the next release of the
-> [xeus-r](https://github.com/jupyter-xeus/xeus-r) kernel, 0.12.0, which is
+> [xeus-r](https://github.com/jupyter-xeus/xeus-r) kernel, 1.0.0, which is
 > not out yet either.
 
 A JupyterLab extension that lets code running in a kernel show items in
@@ -57,8 +57,12 @@ Two tours: [examples/r.ipynb](examples/r.ipynb) and
 ## Requirements
 
 - JupyterLab >= 4.0.0
-- A kernel that speaks the protocol: xeus-r 0.12.0 or later with the R
+- A kernel that speaks the protocol: xeus-r 1.0.0 or later with the R
   package jupyter.statusbar, or any kernel with comms (examples/python.ipynb).
+- Optionally,
+  [jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities),
+  through which the extension tells kernels that it shows status items: with
+  it, a page opened later shows the items jupyter.statusbar already shows.
 
 ## Install
 
