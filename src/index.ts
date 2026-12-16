@@ -27,6 +27,12 @@ const ENDED: Kernel.Status[] = ['restarting', 'autorestarting', 'dead'];
  * Registers the comm target on a kernel connection, and removes the kernel's
  * items when it restarts. JupyterLab keeps the targets of a connection
  * across restarts, so once is enough.
+ *
+ * In a page, JupyterLab lets one connection per kernel handle comms: all
+ * the kernel's items arrive through it, in order. When it goes away, as
+ * when its notebook closes, nothing can update or remove them any more, so
+ * the page drops them, rather than show them stale if the notebook opens
+ * again on the same kernel.
  */
 function registerTarget(
   kernel: Kernel.IKernelConnection,
@@ -36,6 +42,9 @@ function registerTarget(
     if (ENDED.includes(status)) {
       registry.removeKernel(kernel.id);
     }
+  });
+  kernel.disposed.connect(() => {
+    registry.removeKernel(kernel.id);
   });
   kernel.registerCommTarget(COMM_TARGET, (comm, msg) => {
     const result = parseCreate(msg.content.data);
@@ -76,7 +85,9 @@ function watch(
 ): void {
   const connect = () => {
     const kernel = sessionContext.session?.kernel;
-    if (kernel && !registered.has(kernel)) {
+    // A connection that doesn't handle comms shares the items of the one
+    // that does.
+    if (kernel && kernel.handleComms && !registered.has(kernel)) {
       registered.add(kernel);
       registerTarget(kernel, registry);
     }

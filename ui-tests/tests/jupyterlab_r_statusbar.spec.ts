@@ -16,15 +16,25 @@ const CODE: Record<string, Record<string, string>> = {
     setup: [
       'import time',
       'from comm import create_comm',
+      'items = {}',
       'class StatusItem:',
       '    def __init__(self, text, id, align="left"):',
+      '        if id in items:',
+      '            items[id].remove()',
+      '        self.id = id',
       '        self.comm = create_comm(target_name="r-jupyter.statusbar",',
       '            data={"version": 1, "id": id, "text": text, "align": align})',
+      '        items[id] = self',
       '    def update(self, text):',
       '        self.comm.send({"method": "update", "text": text})',
       '    def remove(self):',
+      '        if self.comm is None:',
+      '            return',
       '        self.comm.send({"method": "remove"})',
-      '        self.comm.close()'
+      '        self.comm.close()',
+      '        self.comm = None',
+      '        if items.get(self.id) is self:',
+      '            del items[self.id]'
     ].join('\n'),
     create: 'item = StatusItem("Starting", id="sim", align="right")',
     replace: 'item = StatusItem("Again", id="sim", align="right")',
@@ -239,6 +249,25 @@ test.describe(`items from the ${KERNEL} kernel`, () => {
 
     await run(page, 'remove');
     await expect(otherItems).toHaveCount(0);
+  });
+
+  test('closing the notebook drops its items, also when it opens again', async ({
+    page,
+    tmpPath
+  }) => {
+    await openNotebook(page, tmpPath, 'reopen.ipynb');
+    await run(page, 'create');
+    await expect(items(page)).toHaveText('Starting');
+
+    // The kernel keeps running, and the item with it, but the page no
+    // longer hears of it.
+    await page.notebook.close(true);
+    await expect(items(page)).toHaveCount(0);
+
+    await page.notebook.openByPath(`${tmpPath}/reopen.ipynb`);
+    await page.notebook.activate('reopen.ipynb');
+    await page.locator('#jp-main-statusbar').getByText('Idle').waitFor();
+    await expect(items(page)).toHaveCount(0);
   });
 
   test('a kernel restart removes its items', async ({ page, tmpPath }) => {

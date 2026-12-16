@@ -87,12 +87,15 @@ after which a close from the kernel may reach no one, while messages still do.
 The kernel chooses item ids, so that it never waits for the frontend. A
 frontend identifies an item by its kernel and its id:
 
-- When several connections to the same kernel receive the same item, as a
-  notebook and a console in the same page do, it shows it once.
+- When several connections to the same kernel receive the same item, a
+  frontend shows it once. In JupyterLab, they don't: one connection per
+  kernel handles comms in a page, and a console opened on a notebook's
+  kernel shares the notebook's items.
 - A new comm with the id of an item that is shown **replaces** it: the old
   item is removed, the new one shown, and later messages on the old comm are
   ignored. Code that creates an item can then run again without adding
-  another.
+  another. The kernel's side still closes the old comm, as it would remove
+  the item: the frontend doesn't close it for it.
 
 ## Lifecycle
 
@@ -105,6 +108,11 @@ the kernel's process.
 - **Restart and shutdown.** A frontend removes a kernel's items when the
   kernel restarts, dies or shuts down. A restarted kernel starts with no
   items.
+- **Disconnecting.** A frontend that can no longer receive a kernel's
+  messages, as when JupyterLab disposes the connection of a closed notebook,
+  removes the kernel's items: it couldn't tell when they are updated or
+  removed. If it connects to the kernel again, it doesn't show them until the
+  kernel sends them again.
 - **Closing a comm** removes the item, whoever closes it. In particular, a
   frontend without the extension closes the comm at once: the kernel ignores
   that and keeps sending, and other frontends keep showing the item, as long
