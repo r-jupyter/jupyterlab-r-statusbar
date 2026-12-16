@@ -16,6 +16,7 @@ import {
   parseMessage
 } from './protocol';
 import { StatusItemRegistry } from './registry';
+import { announceCapability } from './capabilities';
 
 /**
  * Kernel statuses after which the items of the kernel's previous process are
@@ -116,6 +117,9 @@ const plugin: JupyterFrontEndPlugin<void> = {
       new JupyterLabStatusView(statusBar, current)
     );
     const registered = new WeakSet<Kernel.IKernelConnection>();
+
+    // Kernels can tell that this frontend shows them.
+    announceCapability(app, COMM_TARGET, PROTOCOL_VERSIONS);
 
     // A kernel shut down, from this page or elsewhere, takes its items.
     const kernels = app.serviceManager.kernels;

@@ -117,13 +117,17 @@ the kernel's process.
   frontend without the extension closes the comm at once: the kernel ignores
   that and keeps sending, and other frontends keep showing the item, as long
   as the kernel passes messages on a comm a frontend has closed.
-- **Pages opened later** don't see items created before they connected:
-  there is no way, in version 1, for a frontend to ask the kernel for its
-  items.
+- **Pages opened later** don't see items created before they connected,
+  unless the kernel sends them again. A frontend with
+  [jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities)
+  tells the kernel that it speaks this protocol, under the name of its comm
+  target, `r-jupyter.statusbar`, with the versions it speaks. A kernel can
+  then send its items again, each on a new comm with its id, and close the
+  old one: frontends that show it replace it (see "Ids"), and the new page
+  shows it. jupyter.statusbar does.
 
 ## Planned
 
 Not part of version 1 yet, and subject to change: a tooltip and an icon; a
 progress value; the frontend telling the kernel that an item was clicked,
-which needs a comm target on the kernel's side; a frontend asking the kernel
-for its items, for pages opened later.
+which needs a comm target on the kernel's side.
