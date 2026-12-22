@@ -316,3 +316,36 @@ test.describe(`items from the ${KERNEL} kernel`, () => {
     await expect(items(page)).toHaveCount(0);
   });
 });
+
+test('an item shows its progress as a bar', async ({ page, tmpPath }) => {
+  test.skip(KERNEL !== 'python3', 'sends the messages from Python');
+  await page.goto();
+  await openNotebook(page, tmpPath, 'progress.ipynb');
+  const python = async (source: string) => {
+    await page.evaluate(
+      ({ index, source }) => {
+        const panel = (window as any).jupyterapp.shell.currentWidget;
+        panel.content.widgets[index].model.sharedModel.setSource(source);
+      },
+      { index: cell('loop'), source }
+    );
+    await page.notebook.selectCells(cell('loop'));
+    await page.keyboard.press('Control+Enter');
+  };
+  const bar = items(page).getByRole('progressbar');
+
+  await run(page, 'create');
+  await expect(items(page)).toHaveText('Starting');
+  await expect(bar).toHaveCount(0);
+
+  await python('item.comm.send({"method": "update", "progress": None})');
+  await expect(bar).toHaveClass(/jp-mod-indeterminate/);
+  await python('item.comm.send({"method": "update", "progress": 0.25})');
+  await expect(bar).toHaveAttribute('aria-valuenow', '25');
+  await expect(bar).not.toHaveClass(/jp-mod-indeterminate/);
+  await expect
+    .poll(() =>
+      bar.locator('div').evaluate(node => getComputedStyle(node).transform)
+    )
+    .toBe('matrix(0.25, 0, 0, 1, 0, 0)');
+});

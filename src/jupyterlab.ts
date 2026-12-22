@@ -67,15 +67,21 @@ export class CurrentKernel {
   private _id: string | null = null;
 }
 
-/** An item's widget: its text, in the style of JupyterLab's own items. */
+/**
+ * An item's widget: its text, in the style of JupyterLab's own items, after
+ * a small bar if it has a progress.
+ */
 class StatusItemWidget extends Widget {
-  constructor(text: string) {
+  constructor({ text, progress }: IStatusItemRequest) {
     super();
     this.addClass('jp-r-StatusItem');
     this._text = document.createElement('span');
     this._text.className = 'jp-StatusBar-TextItem jp-r-StatusItem-text';
     this.node.appendChild(this._text);
     this.setText(text);
+    if (progress !== undefined) {
+      this.setProgress(progress);
+    }
   }
 
   setText(text: string): void {
@@ -84,7 +90,29 @@ class StatusItemWidget extends Widget {
     this.node.title = text;
   }
 
+  setProgress(progress: number | null): void {
+    if (this._bar === null) {
+      this._bar = document.createElement('div');
+      this._bar.className = 'jp-r-StatusItem-progress';
+      this._bar.setAttribute('role', 'progressbar');
+      this._bar.setAttribute('aria-valuemin', '0');
+      this._bar.setAttribute('aria-valuemax', '100');
+      this._bar.appendChild(document.createElement('div'));
+      this.node.insertBefore(this._bar, this._text);
+    }
+    const fill = this._bar.firstElementChild as HTMLElement;
+    this._bar.classList.toggle('jp-mod-indeterminate', progress === null);
+    if (progress === null) {
+      this._bar.removeAttribute('aria-valuenow');
+      fill.style.transform = '';
+    } else {
+      this._bar.setAttribute('aria-valuenow', `${Math.round(progress * 100)}`);
+      fill.style.transform = `scaleX(${progress})`;
+    }
+  }
+
   private readonly _text: HTMLSpanElement;
+  private _bar: HTMLElement | null = null;
 }
 
 /** Shows items in JupyterLab's status bar, each while its kernel is current. */
@@ -95,7 +123,7 @@ export class JupyterLabStatusView implements IStatusView {
   ) {}
 
   add(kernelId: string, item: IStatusItemRequest): IShownItem {
-    const widget = new StatusItemWidget(item.text);
+    const widget = new StatusItemWidget(item);
     const registration = this._statusBar.registerStatusItem(
       `@r-jupyter/jupyterlab-statusbar:${kernelId}:${item.id}`,
       {
@@ -108,6 +136,7 @@ export class JupyterLabStatusView implements IStatusView {
     );
     return {
       setText: text => widget.setText(text),
+      setProgress: progress => widget.setProgress(progress),
       dispose: () => registration.dispose()
     };
   }

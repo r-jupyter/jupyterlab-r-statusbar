@@ -23,6 +23,22 @@ describe('parseCreate', () => {
     ).toEqual({ ok: true, item: { id: 'a', text: 'x', align: 'left' } });
   });
 
+  it('reads a progress, null when unknown, and ignores invalid ones', () => {
+    const progress = (progress: unknown) => {
+      const result = parseCreate({ version: 1, id: 'a', text: 'x', progress });
+      return result.ok ? result.item.progress : 'refused';
+    };
+    expect(progress(0.5)).toBe(0.5);
+    expect(progress(null)).toBeNull();
+    for (const invalid of [undefined, -1, 2, NaN, '0.5']) {
+      expect(progress(invalid)).toBeUndefined();
+    }
+    expect(parseMessage({ method: 'update', progress: 0.5 })).toEqual({
+      method: 'update',
+      update: { progress: 0.5 }
+    });
+  });
+
   it('accepts an empty text', () => {
     expect(parseCreate({ version: 1, id: 'a', text: '' }).ok).toBe(true);
   });
