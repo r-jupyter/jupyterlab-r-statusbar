@@ -21,7 +21,7 @@ library(jupyter.statusbar)
 item <- status_item("Starting", align = "right")
 for (i in seq_len(100)) {
   Sys.sleep(0.05)
-  item$update(sprintf("Computing: %d%%", i))
+  item$update(sprintf("Computing: %d%%", i), progress = i / 100)
 }
 item$remove()
 ```
@@ -40,6 +40,8 @@ language: the extension implements it, and other frontends can too.
 - **JupyterLab's own status bar:** items are text, styled as JupyterLab's
   own, after them on the left or on the right. A long text is shortened, and
   shows whole on hover.
+- **Progress:** an item with a progress shows it as a small bar next to its
+  text.
 - **Live:** updates show while the cell runs.
 - **Items belong to their kernel:** they show while a notebook or console
   on that kernel is the current one, and are removed when the kernel

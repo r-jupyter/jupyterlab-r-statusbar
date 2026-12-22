@@ -20,11 +20,14 @@ export interface IStatusItemRequest {
   id: string;
   text: string;
   align: Alignment;
+  /** Between 0 and 1, null when unknown, absent without a bar. */
+  progress?: number | null;
 }
 
 /** The fields an update changes; absent fields are unchanged. */
 export interface IStatusItemUpdate {
   text?: string;
+  progress?: number | null;
 }
 
 /** What to do with the data of a comm_open. */
@@ -47,6 +50,14 @@ function parseAlign(align: unknown): Alignment {
     : 'left';
 }
 
+/** A progress between 0 and 1, null when unknown, or undefined. */
+function parseProgress(progress: unknown): number | null | undefined {
+  return progress === null ||
+    (typeof progress === 'number' && progress >= 0 && progress <= 1)
+    ? progress
+    : undefined;
+}
+
 /**
  * Reads the data the kernel opens the comm with. Fields this extension
  * doesn't know are ignored.
@@ -62,7 +73,12 @@ export function parseCreate(data: unknown): ParseResult {
   if (typeof id !== 'string' || id === '' || typeof text !== 'string') {
     return { ok: false, reason: 'invalid' };
   }
-  return { ok: true, item: { id, text, align: parseAlign(align) } };
+  const item: IStatusItemRequest = { id, text, align: parseAlign(align) };
+  const progress = parseProgress(data.progress);
+  if (progress !== undefined) {
+    item.progress = progress;
+  }
+  return { ok: true, item };
 }
 
 /**
@@ -82,6 +98,10 @@ export function parseMessage(data: unknown): CommMessage | null {
   const update: IStatusItemUpdate = {};
   if (typeof data.text === 'string') {
     update.text = data.text;
+  }
+  const progress = parseProgress(data.progress);
+  if (progress !== undefined) {
+    update.progress = progress;
   }
   return { method: 'update', update };
 }

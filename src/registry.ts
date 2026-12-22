@@ -4,6 +4,8 @@ import type { IStatusItemRequest, IStatusItemUpdate } from './protocol';
 export interface IShownItem {
   /** Changes the item's text. */
   setText(text: string): void;
+  /** Changes the item's progress: null when unknown. */
+  setProgress(progress: number | null): void;
   /** Removes the item from the status bar. */
   dispose(): void;
 }
@@ -69,6 +71,13 @@ export class StatusItemRegistry {
     if (update.text !== undefined && update.text !== entry.item.text) {
       entry.item.text = update.text;
       entry.shown.setText(update.text);
+    }
+    if (
+      update.progress !== undefined &&
+      update.progress !== entry.item.progress
+    ) {
+      entry.item.progress = update.progress;
+      entry.shown.setProgress(update.progress);
     }
   }
 

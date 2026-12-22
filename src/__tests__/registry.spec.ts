@@ -16,6 +16,10 @@ class FakeView implements IStatusView {
         entry.item.text = text;
         this.log.push(`text ${kernelId}/${item.id} ${text}`);
       },
+      setProgress: progress => {
+        entry.item.progress = progress;
+        this.log.push(`progress ${kernelId}/${item.id} ${progress}`);
+      },
       dispose: () => {
         this.shown = this.shown.filter(e => e !== entry);
         this.log.push(`remove ${kernelId}/${item.id}`);
@@ -49,6 +53,19 @@ describe('StatusItemRegistry', () => {
       'add k/sim Starting',
       'text k/sim 42%',
       'remove k/sim'
+    ]);
+  });
+
+  it('updates the progress of an item, when it changes', () => {
+    registry.create('k', 'c1', { ...item('sim'), progress: null });
+    registry.update('k', 'c1', 'sim', { progress: 0.5 });
+    registry.update('k', 'c1', 'sim', { progress: 0.5 });
+    registry.update('k', 'c1', 'sim', { text: 'y' });
+    expect(registry.get('k', 'sim')?.progress).toBe(0.5);
+    expect(view.log).toEqual([
+      'add k/sim x',
+      'progress k/sim 0.5',
+      'text k/sim y'
     ]);
   });
 

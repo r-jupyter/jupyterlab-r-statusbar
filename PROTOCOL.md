@@ -53,12 +53,13 @@ The kernel opens the comm with:
 }
 ```
 
-| Field     | Type    | Meaning                                                                                                   |
-| --------- | ------- | --------------------------------------------------------------------------------------------------------- |
-| `version` | integer | The protocol version, `1`.                                                                                |
-| `id`      | string  | The item's id, chosen by the kernel. Not empty.                                                           |
-| `text`    | string  | The text to show. Plain text, not Markdown or HTML. Frontends may shorten it, and show it whole on hover. |
-| `align`   | string  | Optional: `"left"` or `"right"`, the side of the status bar. `"left"` when absent or unknown.             |
+| Field      | Type           | Meaning                                                                                                                                                             |
+| ---------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `version`  | integer        | The protocol version, `1`.                                                                                                                                          |
+| `id`       | string         | The item's id, chosen by the kernel. Not empty.                                                                                                                     |
+| `text`     | string         | The text to show. Plain text, not Markdown or HTML. Frontends may shorten it, and show it whole on hover.                                                           |
+| `align`    | string         | Optional: `"left"` or `"right"`, the side of the status bar. `"left"` when absent or unknown.                                                                       |
+| `progress` | number or null | Optional: the progress of what the item shows, between 0 and 1, or `null` when it is unknown. Shown as a small bar next to the text. No bar when absent or invalid. |
 
 ### Updating an item
 
@@ -68,7 +69,7 @@ The kernel sends a message on the item's comm:
 { "method": "update", "text": "Simulating: 42%" }
 ```
 
-`text` is optional: the fields present replace the item's. A frontend that
+`text` and `progress` are optional: the fields present replace the item's. A frontend that
 didn't receive the creation, such as a page opened later, ignores the update.
 
 ### Removing an item
@@ -128,6 +129,6 @@ the kernel's process.
 
 ## Planned
 
-Not part of version 1 yet, and subject to change: a tooltip and an icon; a
-progress value; the frontend telling the kernel that an item was clicked,
-which needs a comm target on the kernel's side.
+Not part of version 1 yet, and subject to change: a tooltip and an icon; the
+frontend telling the kernel that an item was clicked, which needs a comm
+target on the kernel's side.
