@@ -240,18 +240,12 @@ test.describe(`items from the ${KERNEL} kernel`, () => {
 
     // A page opened after the item was created knows it only if the kernel
     // sends it again: jupyter.statusbar does when the page says it shows
-    // items, through jupyterlab-frontend-capabilities. The Python example
-    // doesn't.
+    // items. The Python example doesn't.
     const late = await page.context().newPage();
     await late.goto(page.url());
     await late.locator('.jp-NotebookPanel').waitFor();
-    const announces = await late.evaluate(() =>
-      (window as any).jupyterapp.commands.hasCommand(
-        'frontend-capabilities:register'
-      )
-    );
     const lateItems = late.locator('.jp-StatusBar-Widget .jp-r-StatusItem');
-    if (KERNEL === 'xr' && announces) {
+    if (KERNEL === 'xr') {
       await expect(lateItems).toHaveText('Starting');
       // The page that showed it already still does, on the new comm.
       await expect(items(page)).toHaveText('Starting');

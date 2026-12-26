@@ -18,7 +18,8 @@ first user. Created from the JupyterLab extension template
 - `src/jupyterlab.ts`: items as JupyterLab status bar items, and the kernel of
   the current widget, which decides which items show.
 - `src/capabilities.ts`: tells kernels that the frontend shows status items,
-  through jupyterlab-frontend-capabilities' command, when it is installed.
+  by the frontend capabilities protocol. The same file in all of r-jupyter's
+  extensions.
 - `src/index.ts`: the plugin; registers the comm target on the kernels of
   notebooks and consoles, and removes a kernel's items when it restarts or
   shuts down.
