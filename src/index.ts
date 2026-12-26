@@ -16,7 +16,7 @@ import {
   parseMessage
 } from './protocol';
 import { StatusItemRegistry } from './registry';
-import { announceCapability } from './capabilities';
+import { CapabilityAnnouncer } from './capabilities';
 
 /**
  * Kernel statuses after which the items of the kernel's previous process are
@@ -119,7 +119,9 @@ const plugin: JupyterFrontEndPlugin<void> = {
     const registered = new WeakSet<Kernel.IKernelConnection>();
 
     // Kernels can tell that this frontend shows them.
-    announceCapability(app, COMM_TARGET, PROTOCOL_VERSIONS);
+    const announcer = new CapabilityAnnouncer({
+      [COMM_TARGET]: { protocols: PROTOCOL_VERSIONS }
+    });
 
     // A kernel shut down, from this page or elsewhere, takes its items.
     const kernels = app.serviceManager.kernels;
@@ -132,13 +134,14 @@ const plugin: JupyterFrontEndPlugin<void> = {
       }
     });
 
+    // The comm target first: the kernel may open a comm as soon as it hears.
+    const follow = (sessionContext: ISessionContext) => {
+      watch(sessionContext, registry, registered);
+      announcer.watch(sessionContext);
+    };
     for (const tracker of [notebooks, consoles]) {
-      tracker?.forEach(panel =>
-        watch(panel.sessionContext, registry, registered)
-      );
-      tracker?.widgetAdded.connect((_, panel) =>
-        watch(panel.sessionContext, registry, registered)
-      );
+      tracker?.forEach(panel => follow(panel.sessionContext));
+      tracker?.widgetAdded.connect((_, panel) => follow(panel.sessionContext));
     }
 
     console.log(

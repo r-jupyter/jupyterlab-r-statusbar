@@ -61,10 +61,9 @@ Two tours: [examples/r.ipynb](examples/r.ipynb) and
 - JupyterLab >= 4.0.0
 - A kernel that speaks the protocol: xeus-r 1.0.0 or later with the R
   package jupyter.statusbar, or any kernel with comms (examples/python.ipynb).
-- Optionally,
-  [jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities),
-  through which the extension tells kernels that it shows status items: with
-  it, a page opened later shows the items jupyter.statusbar already shows.
+
+The extension tells kernels that it shows status items, so that a page opened
+later shows the items jupyter.statusbar already shows.
 
 ## Install
 

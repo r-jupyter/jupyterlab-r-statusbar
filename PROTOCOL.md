@@ -119,9 +119,9 @@ the kernel's process.
   that and keeps sending, and other frontends keep showing the item, as long
   as the kernel passes messages on a comm a frontend has closed.
 - **Pages opened later** don't see items created before they connected,
-  unless the kernel sends them again. A frontend with
-  [jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities)
-  tells the kernel that it speaks this protocol, under the name of its comm
+  unless the kernel sends them again. By the
+  [frontend capabilities protocol](https://github.com/r-jupyter/hera/blob/main/PROTOCOL.md),
+  a frontend tells the kernel that it speaks this protocol, under the name of its comm
   target, `r-jupyter.statusbar`, with the versions it speaks. A kernel can
   then send its items again, each on a new comm with its id, and close the
   old one: frontends that show it replace it (see "Ids"), and the new page
