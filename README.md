@@ -2,11 +2,6 @@
 
 [![Github Actions Status](https://github.com/r-jupyter/jupyterlab-r-statusbar/workflows/Build/badge.svg)](https://github.com/r-jupyter/jupyterlab-r-statusbar/actions/workflows/build.yml)
 
-> [!NOTE]
-> Not released yet. From R, it needs the next release of the
-> [xeus-r](https://github.com/jupyter-xeus/xeus-r) kernel, 1.0.0, which is
-> not out yet either.
-
 A JupyterLab extension that lets code running in a kernel show items in
 JupyterLab's status bar, and update and remove them while it runs: the state
 of a simulation, the data that is loaded, a job in the background.
@@ -67,14 +62,23 @@ later shows the items jupyter.statusbar already shows.
 
 ## Install
 
-Once it is released:
+From conda-forge. With [Pixi](https://pixi.sh), in a project that uses
+conda-forge:
 
 ```bash
-pip install jupyterlab-r-statusbar
+pixi add jupyterlab jupyterlab-r-statusbar
 ```
 
-Until then, see the [Contributing Guide](CONTRIBUTING.md) to install it from
-source.
+or with conda or mamba:
+
+```bash
+conda install -c conda-forge jupyterlab jupyterlab-r-statusbar
+```
+
+From R, the items come from the R package
+[jupyter.statusbar](https://github.com/r-jupyter/jupyter.statusbar), which is
+installed separately. To install the extension from source, see the
+[Contributing Guide](CONTRIBUTING.md).
 
 ## The name
 
