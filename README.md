@@ -62,8 +62,8 @@ later shows the items jupyter.statusbar already shows.
 
 ## Install
 
-From conda-forge. With [Pixi](https://pixi.sh), in a project that uses
-conda-forge:
+From conda-forge, which brings the xeus-r kernel with it. With
+[Pixi](https://pixi.sh), in a project that uses conda-forge:
 
 ```bash
 pixi add jupyterlab jupyterlab-r-statusbar
